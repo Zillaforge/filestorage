@@ -1,0 +1,32 @@
+package ftp
+
+import (
+	"context"
+	"filestorage/modules/acl/core"
+
+	"pegasus-cloud.com/aes/toolkits/tracer"
+	tkUtils "pegasus-cloud.com/aes/toolkits/utilities"
+)
+
+func (h *Handler) CheckRole(ctx context.Context) (err error) {
+	ctx, f := tracer.StartWithContext(
+		ctx,
+		tkUtils.NameOfFunction().String(),
+	)
+	defer f(tracer.Attributes{
+		"handler": &h,
+		"err":     &err,
+	})
+
+	checkRoleInput := &core.CheckRoleInput{
+		Role:           h.Role,
+		PermissionType: h.getPermissionType(),
+	}
+
+	err = core.CheckRole(ctx, checkRoleInput)
+	if err != nil {
+		return
+	}
+
+	return
+}

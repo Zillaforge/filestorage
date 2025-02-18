@@ -1,0 +1,61 @@
+package cmd
+
+import (
+	"filestorage/cmd/args"
+	"filestorage/cmd/database"
+	cnt "filestorage/constants"
+	"fmt"
+	"os"
+	"path"
+
+	"github.com/spf13/cobra"
+	tkErr "pegasus-cloud.com/aes/toolkits/errors"
+	"pegasus-cloud.com/aes/toolkits/mviper"
+)
+
+var (
+	rootCmd = &cobra.Command{
+		Use:   cnt.Kind,
+		Short: cnt.UpperAbbrName,
+		Long:  cnt.Name,
+	}
+	globalConfig = path.Join(cnt.GlobalConfigPath, cnt.GlobalConfigFilename)
+)
+
+// Execute root command
+func Execute() {
+	if err := rootCmd.Execute(); err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+}
+
+func init() {
+	cobra.OnInitialize(initConfig)
+	rootCmd.AddCommand(NewVersion(), NewServe(), database.NewDatabaseCmd())
+	rootCmd.PersistentFlags().StringVarP(&args.CfgFileG, "config", "c", globalConfig, "config file")
+}
+
+func initConfig() {
+	mviper.SetConfigType("yaml")
+	if args.CfgFileG != "" {
+		mviper.SetConfigFile(args.CfgFileG)
+	}
+
+	if err := mviper.MergeInConfig(); err != nil {
+		err = tkErr.New(cnt.ReadConfigFailedErr).WithInner(err)
+		fmt.Println(err.Error())
+		os.Exit(1)
+	}
+
+	if err := mviper.VerifyConfig(); err != nil {
+		fmt.Println(err.Error())
+		os.Exit(1)
+	}
+
+	if mviper.GetString("version") != cnt.Version {
+		err := tkErr.New(cnt.ConfigVersionMustBeSameErr)
+		fmt.Println(err.Error())
+		os.Exit(1)
+	}
+}
