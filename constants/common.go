@@ -9,7 +9,7 @@ const (
 	LowerAbbrName  = "fs"
 
 	Kind                 = PascalCaseName
-	Version              = "0.1.2"
+	Version              = "0.1.3"
 	APIPrefix            = "/" + LowerAbbrName + "/api/"
 	APIVersion           = "v1"
 	GlobalConfigPath     = "etc/ASUS"

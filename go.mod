@@ -22,10 +22,10 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 	gorm.io/driver/mysql v1.5.6
 	gorm.io/gorm v1.25.10
-	pegasus-cloud.com/aes/cloudstorageclient/v2 v2.10.1
-	pegasus-cloud.com/aes/eventpublishpluginclient v0.2.2
-	pegasus-cloud.com/aes/pegasusiamclient v1.8.2
-	pegasus-cloud.com/aes/toolkits v0.4.3
+	pegasus-cloud.com/aes/cloudstorageclient/v2 v2.10.2
+	pegasus-cloud.com/aes/eventpublishpluginclient v0.2.3
+	pegasus-cloud.com/aes/pegasusiamclient v1.8.3
+	pegasus-cloud.com/aes/toolkits v0.4.5
 )
 
 require (
