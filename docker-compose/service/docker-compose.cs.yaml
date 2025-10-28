@@ -1,7 +1,8 @@
-version: "2"
 services:
   pegasus-cloud-csserver:
-    image: ociscloud/golang:1.22.4-${PLATFORM:-ubuntu}-${ARCH:-amd64}
+    profiles:
+      - ${CS_DISABLE:-}  
+    image: golang:1.22.4-alpine
     container_name: cs-server
     networks:
       pegasus-cloud-network:
@@ -12,17 +13,53 @@ services:
     volumes:
       - ${PWD}/..:/home
       - pegasus-cloud-eventpublishplugin:/var/lib/ASUS/EventPublishPlugin
-    entrypoint: ["tail", "-f", "/dev/null"]
+      - ${PWD}/docker-compose/etc/cs-global.yaml:/mnt/cs-global.yaml
+      - pegasus-cloud-cs-data:/tmp/data
+    entrypoint:
+      - "sh"
+      - "-c"
+      - |-
+        apk add make libc6-compat && \
+        rm -rf tmp/* && \
+        make RELEASE_MODE=prod go-build && \
+        cp tmp/CloudStorage* /CloudStorage && \
+        /CloudStorage --global-config /mnt/cs-global.yaml cloudstorage start
     ports:
-      - "5052:5052" # grpc
-      - "5054:5054" # grpc (datausage)
+      # - "5052:5052" # grpc
       - "8080:8080" # http
-      - "8081:8081" # http (datausage)
+
+  pegasus-cloud-csserver-release:
+    profiles:
+      - ${CS_RELEASE_DISABLE:-}
+    image: ociscloud/cloud-storage:2.10.6
+    tty: true
+    container_name: cs-server-release
+    networks:
+      pegasus-cloud-network:
+        ipv4_address: 172.40.101.1
+    volumes:
+      - ${PWD}/docker-compose/etc/cs-global.yaml:/mnt/cs-global.yaml
+      - pegasus-cloud-eventpublishplugin:/var/lib/ASUS/EventPublishPlugin
+      - pegasus-cloud-cs-sock:/run
+      - pegasus-cloud-cs-data:/tmp/data
+    command: ["/CloudStorage","--global-config","/mnt/cs-global.yaml","cloudstorage", "start"]
+    ports:
+      # - "5052:5052" # grpc
+      - "8080:8080" # http
+    restart: on-failure
+   
+
+
 networks:
   pegasus-cloud-network:
     external: true
     name: pegasus-cloud-network
-volumes:  
+
+volumes:
+  pegasus-cloud-cs-sock:
+    name: pegasus-cloud-cs-sock
+  pegasus-cloud-cs-data:
+    name: pegasus-cloud-cs-data 
   pegasus-cloud-eventpublishplugin:
     name: pegasus-cloud-eventpublishplugin
     external: true

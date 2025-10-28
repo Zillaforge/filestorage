@@ -1,0 +1,193 @@
+version: 2.10.6
+kind: CloudStorage
+cloudstorage:
+  instance: CloudStorage
+  http_attributes:
+    access_control:
+      allow_origins: "*"
+      # allow_credentials: true
+      # allow_headers: ["Origin", "Content-Length", "Content-Type", "Authorization", "X-Amz-Content-Sha256", "X-Amz-User-Agent", "X-Amz-Date", "Content-Md5", "Transparent-Project", "X-Amz-Copy-Source", "X-Amz-Meta-Cloudstorage-Operation"]
+      # allow_methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+      # expose_headers: ["ETag"]
+  grpc_host: 0.0.0.0:5052
+  datausage_grpc_host: pegasus-cloud-csusage-release:5054
+  unix_socket_attributes:
+    conn_count: 20
+  tsid: 73cab32a-f027-4d97-877a-6f9122e9e9c8
+  # mode 目前支援三種：production, development, testing，預設為 production(包含輸入不支援的值)
+  # production：適用於實際運行的環境
+  # development：運行時，啟動 gin.DebugMode
+  # testing：運行時，所有 AWS S3 驗證皆忽略且所有上傳檔案皆儲存在 admin project
+  mode: development
+  cbc_bytes_keyring: 
+  system_buckets: ["system", "mlflow"]
+  invalid_bucket_names: ["system", "cloud-backup-status"]
+  logger:
+    system_log:
+      path: log/
+      max_size: 10
+      max_backups: 5
+      max_age: 10
+      compress: false
+      mode: info
+      show_in_console: true
+    multipart_log:
+      path: log/
+      max_size: 10
+      max_backups: 5
+      max_age: 10
+      compress: false
+  tracer: 
+    enable: false
+    collector_endpoint: http://pegasus-cloud-jaeger:14268/api/traces
+    timeout: 10
+  tasks:
+    buckets_sync_interval: 14400
+    projects_sync_interval: 14400
+  quota:
+    default_hard_limit_bytes: -1
+    default_soft_limit_bytes: -1
+  # 當指定 Bucket 在 Database 內沒有 ACL 時，系統是否使用 yaml 中的 default_bucket_acls 作為每一個 Bucket 的預設值
+  use_default_bucket_acls: true
+  default_bucket_acls:
+    # format: <group>:<permission>
+    # group supported: all_users, authenticated_users
+    # permission supported: read, write, read_acp, write_acp, full_control
+    - authenticated_users:read
+    - authenticated_users:write
+  role_acls:
+    # tenant_admin, tenant_owner, bucket_creator
+    # format: <permission>
+    # permission supported: read, write, read_acp, write_acp, full_control
+    tenant_admin:
+    # - full_control
+    tenant_owner:
+    # - full_control
+    bucket_creator:
+    - full_control
+  # 目前支援：v1, v2，輸入兩者以外的視為 v1
+  # v1: 將 Multipart Upload 系統參數以檔案方式儲存在 Filesystem 中
+  # v2: 將 Multipart Upload 系統參數儲存在 MariaDB 中，需要搭配 service 並且指定一個 MariaDB connection 一起使用
+  block_size_mechanism:
+    version: v2
+    service: my_mariadb
+  # 啟動 Virtual-Hosted Style
+  # 啟動後可同時支援 Virtual-Hosted Style 和 Path Style
+  # Virtual-Hosted Style: mybucket.cloud-storage.asus.com
+  # Path Style: cloud-storage.asus.com/mybucket
+  virtual_hosted_style:
+    domain:
+  scopes:
+    availability_district: "default"
+metadata:
+  service: my_mariadb
+  # suppored: extend_attribute, badger, elasticsearch, mariadb 
+  # provider: badger
+  # badger:
+  #   path: tmp/badger
+  # elasticsearch:
+  #   hosts:
+  #   - 172.20.10.2:9200
+  # tikv:
+  #   hosts:
+  #   - 127.0.0.1:2379
+filesystem:
+  # supported: local 
+  provider: local
+  check_interval: 60
+  local:
+    path: /tmp/data
+    mount: false
+    # directory_permissions 設定由系統自動建立的目錄採用的存取權限
+    # 如： Projects 或系統用 Buckets
+    # default: 0770 
+    directory_permissions: 0770
+authentication:
+  # supported: myssk, myiam, my_hsm
+  # service: my_hsm 
+  # supported: iam, ssk(static secret key)
+  provider: iam
+  ssk:
+    path: etc/static-secret-keys.yaml
+  iam:
+    hosts: 
+    - pegasus-cloud-iamserver-release:5051
+    tls:
+      enable: false
+      cert_path: /root/server-csr/IAM.pem
+    connection_per_host: 3
+storage:
+  service: my_mariadb
+  # support: empty(disable storage), mariadb
+  # provider: mariadb
+  # mariadb:
+  #   host: pegasus-cloud-mariadb:3306
+  #   account: root
+  #   password: password
+  #   name: cloudstorage
+  #   timeout: 5
+  #   max_open_conns: 150
+  #   conn_max_lifetime: 10
+  #   max_idle_conns: 150
+plugin:
+  event_publish:
+    enable: false
+    path: "@plugin/event_publish"
+    filter_event: ["IAMEventPublishController","CSEventPublishController", "CSMetadataCRUDController"]
+    plugin: []
+event_consume:
+  # service 輸入指定的 Service Name 或 empty(不啟動) 
+  service: my_redis_sentinel
+  redis_sentinel:
+    channels:
+    - FromIAM
+  logger:
+    event_log:
+      path: log/
+      max_size: 10
+      max_backups: 5
+      max_age: 10
+      compress: false
+resource_dispatch_management:
+  grpc_hosts: 
+  - pegasus-cloud-rdmserver:5078
+  conn_per_host: 3
+services:
+  - name: my_redis_sentinel
+    kind: redis_sentinel
+    hosts:
+    - pegasus-cloud-redis-sentinel:26379
+    password: password
+    sentinel_password: password
+    master_group_name: mymaster    
+  - name: my_mariadb
+    kind: mariadb
+    host: pegasus-cloud-mariadb:3306
+    account: root
+    password: password
+    database: cloudstorage
+    timeout: 5
+    max_open_conns: 150
+    conn_max_lifetime: 10
+    max_idle_conns: 150
+event_publish:
+  plugins:
+  - name: EventPublishPlugin
+    type: grpc
+    binary_path: "/var/lib/ASUS/EventPublishPlugin/eventpublishplugin"
+    config_path: "/var/lib/ASUS/EventPublishPlugin/epp.yaml"
+    socket_path: /run/eventpublishplugin.sock
+    start_cmd_args:
+      --redis-channel: FromCSDSSPublic
+# metering_service:
+#   account: guest
+#   password: guest
+#   host: pegasus-cloud-rabbitmq:5672
+#   manage_host: pegasus-cloud-rabbitmq:15672
+#   timeout: 5
+#   rpc_timeout: 10
+#   vhost: "/"
+#   operation_connection_num: 2
+#   channel_num: 1
+#   replica_num: 0
+#   consumer_connection_num: 1

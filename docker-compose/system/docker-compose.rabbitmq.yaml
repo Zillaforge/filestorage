@@ -1,7 +1,8 @@
-version: "2"
 services:
   pegasus-cloud-rabbitmq:
-    image: ociscloud/rabbitmq:3.9.13
+    profiles:
+      - ${RABBITMQ_DISABLE:-}    
+    image: bitnami/rabbitmq:3.10.25
     container_name: rabbitmq
     networks:
       pegasus-cloud-network:
@@ -11,6 +12,11 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+    environment:
+      - RABBITMQ_MANAGEMENT_ALLOW_WEB_ACCESS=true
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+            
 networks:
   pegasus-cloud-network:
     external: true
