@@ -5,15 +5,15 @@ import (
 	authCom "filestorage/authentication/common"
 	cnt "filestorage/constants"
 
+	cCnt "github.com/Zillaforge/pegasusiamclient/constants"
+	"github.com/Zillaforge/pegasusiamclient/pb"
+	tkErr "github.com/Zillaforge/toolkits/errors"
+	"github.com/Zillaforge/toolkits/mviper"
+	"github.com/Zillaforge/toolkits/tracer"
+	tkUtil "github.com/Zillaforge/toolkits/utilities"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
-	cCnt "pegasus-cloud.com/aes/pegasusiamclient/constants"
-	"pegasus-cloud.com/aes/pegasusiamclient/pb"
-	tkErr "pegasus-cloud.com/aes/toolkits/errors"
-	"pegasus-cloud.com/aes/toolkits/mviper"
-	"pegasus-cloud.com/aes/toolkits/tracer"
-	tkUtil "pegasus-cloud.com/aes/toolkits/utilities"
 )
 
 /*

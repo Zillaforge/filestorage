@@ -11,8 +11,8 @@ import (
 
 	"goftp.io/server/v2"
 	"goftp.io/server/v2/driver/file"
-	tkErr "pegasus-cloud.com/aes/toolkits/errors"
-	"pegasus-cloud.com/aes/toolkits/tracer"
+	tkErr "github.com/Zillaforge/toolkits/errors"
+	"github.com/Zillaforge/toolkits/tracer"
 )
 
 type Layer string

@@ -4,8 +4,8 @@ import (
 	cnt "filestorage/constants"
 	"strings"
 
-	"pegasus-cloud.com/aes/cloudstorageclient/v2/pb"
-	"pegasus-cloud.com/aes/toolkits/mviper"
+	"github.com/Zillaforge/cloudstorageclient/v2/pb"
+	"github.com/Zillaforge/toolkits/mviper"
 )
 
 type BaseHandler struct {

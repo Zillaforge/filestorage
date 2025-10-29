@@ -5,12 +5,12 @@ import (
 	cnt "filestorage/constants"
 
 	"go.uber.org/zap"
-	cs "pegasus-cloud.com/aes/cloudstorageclient/v2/cloudstorage"
-	cCnt "pegasus-cloud.com/aes/cloudstorageclient/v2/constants"
-	"pegasus-cloud.com/aes/cloudstorageclient/v2/pb"
-	tkErr "pegasus-cloud.com/aes/toolkits/errors"
-	"pegasus-cloud.com/aes/toolkits/tracer"
-	tkUtils "pegasus-cloud.com/aes/toolkits/utilities"
+	cs "github.com/Zillaforge/cloudstorageclient/v2/cloudstorage"
+	cCnt "github.com/Zillaforge/cloudstorageclient/v2/constants"
+	"github.com/Zillaforge/cloudstorageclient/v2/pb"
+	tkErr "github.com/Zillaforge/toolkits/errors"
+	"github.com/Zillaforge/toolkits/tracer"
+	tkUtils "github.com/Zillaforge/toolkits/utilities"
 )
 
 type CheckBucketCreatorInput struct {

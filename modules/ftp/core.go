@@ -17,13 +17,13 @@ import (
 	"go.uber.org/zap"
 	"goftp.io/server/v2"
 	"goftp.io/server/v2/driver/file"
-	cs "pegasus-cloud.com/aes/cloudstorageclient/v2/cloudstorage"
-	"pegasus-cloud.com/aes/cloudstorageclient/v2/pb"
-	tkErr "pegasus-cloud.com/aes/toolkits/errors"
-	"pegasus-cloud.com/aes/toolkits/flatten"
-	"pegasus-cloud.com/aes/toolkits/mviper"
-	"pegasus-cloud.com/aes/toolkits/tracer"
-	tkUtils "pegasus-cloud.com/aes/toolkits/utilities"
+	cs "github.com/Zillaforge/cloudstorageclient/v2/cloudstorage"
+	"github.com/Zillaforge/cloudstorageclient/v2/pb"
+	tkErr "github.com/Zillaforge/toolkits/errors"
+	"github.com/Zillaforge/toolkits/flatten"
+	"github.com/Zillaforge/toolkits/mviper"
+	"github.com/Zillaforge/toolkits/tracer"
+	tkUtils "github.com/Zillaforge/toolkits/utilities"
 )
 
 type IAMPerm struct {

@@ -1,8 +1,8 @@
 package utility
 
 import (
+	tkErr "github.com/Zillaforge/toolkits/errors"
 	"github.com/gin-gonic/gin"
-	tkErr "pegasus-cloud.com/aes/toolkits/errors"
 )
 
 type (

@@ -3,6 +3,10 @@ module filestorage
 go 1.22.4
 
 require (
+	github.com/Zillaforge/cloudstorageclient/v2 v2.10.3
+	github.com/Zillaforge/eventpublishpluginclient v0.2.3
+	github.com/Zillaforge/pegasusiamclient v1.8.3
+	github.com/Zillaforge/toolkits v0.4.5
 	github.com/asaskevich/EventBus v0.0.0-20200907212545-49d423059eef
 	github.com/gin-contrib/cors v1.7.3
 	github.com/gin-gonic/gin v1.10.0
@@ -22,10 +26,6 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 	gorm.io/driver/mysql v1.5.6
 	gorm.io/gorm v1.25.10
-	pegasus-cloud.com/aes/cloudstorageclient/v2 v2.10.2
-	pegasus-cloud.com/aes/eventpublishpluginclient v0.2.3
-	pegasus-cloud.com/aes/pegasusiamclient v1.8.3
-	pegasus-cloud.com/aes/toolkits v0.4.5
 )
 
 require (

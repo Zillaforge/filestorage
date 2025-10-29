@@ -33,7 +33,7 @@ services:
   pegasus-cloud-fsserver-release:
     profiles:
       - ${FS_RELEASE_DISABLE:-}
-    image: ociscloud/file-storage:0.1.3
+    image: ${OWNER}/file-storage:0.1.3
     tty: true
     container_name: fs-server-release
     networks:

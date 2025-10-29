@@ -3,8 +3,8 @@ package services
 import (
 	"reflect"
 
-	cs "pegasus-cloud.com/aes/cloudstorageclient/v2/cloudstorage"
-	csUtil "pegasus-cloud.com/aes/cloudstorageclient/v2/utility"
+	cs "github.com/Zillaforge/cloudstorageclient/v2/cloudstorage"
+	csUtil "github.com/Zillaforge/cloudstorageclient/v2/utility"
 )
 
 type CSInput struct {

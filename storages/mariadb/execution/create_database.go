@@ -5,7 +5,7 @@ import (
 	"filestorage/storages/mariadb/common"
 	"fmt"
 
-	"pegasus-cloud.com/aes/toolkits/mviper"
+	"github.com/Zillaforge/toolkits/mviper"
 )
 
 const (

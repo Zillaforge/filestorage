@@ -8,9 +8,9 @@ import (
 	ecComm "filestorage/modules/eventconsume/common"
 	"fmt"
 
-	iamPB "pegasus-cloud.com/aes/pegasusiamclient/pb"
-	"pegasus-cloud.com/aes/toolkits/tracer"
-	tkUtils "pegasus-cloud.com/aes/toolkits/utilities"
+	iamPB "github.com/Zillaforge/pegasusiamclient/pb"
+	"github.com/Zillaforge/toolkits/tracer"
+	tkUtils "github.com/Zillaforge/toolkits/utilities"
 )
 
 func UnmarshalCreateProject(input *ecComm.Data) (output *iamPB.ProjectInfo) {

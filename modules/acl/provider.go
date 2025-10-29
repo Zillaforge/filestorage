@@ -6,7 +6,7 @@ import (
 	"filestorage/modules/acl/ftp"
 	"filestorage/modules/acl/sftp"
 
-	tkErr "pegasus-cloud.com/aes/toolkits/errors"
+	tkErr "github.com/Zillaforge/toolkits/errors"
 )
 
 var (

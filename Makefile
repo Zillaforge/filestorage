@@ -1,4 +1,4 @@
-OWNER ?= ociscloud
+OWNER ?= Zillaforge
 PROJECT ?= FileStorage
 ABBR ?= fs
 IMAGE_NAME ?= file-storage
@@ -10,9 +10,7 @@ GOFILES := $(shell find . -name "*.go" -type f -not -path "./vendor/*")
 PREVERSION ?= 0.1.3
 VERSION ?= $(shell cat VERSION)
 PWD := $(shell pwd)
-HOMEPATH = $(HOME)
-GO_PROXY ?= "https://proxy.golang.org,http://proxy.pegasus-cloud.com:8078"
-HOST_IP := 127.0.0.1
+# GO_PROXY ?= "https://proxy.golang.org,http://proxy.pegasus-cloud.com:8078"
 
 # Release Mode could be dev or prod,
 # dev: default, will add commit id to version
@@ -23,10 +21,8 @@ COMMIT_ID ?= $(shell git rev-parse --short HEAD)
 sed = sed
 ifeq ("$(shell uname -s)", "Darwin")	# BSD sed, like MacOS
 	sed += -i ''
-	HOST_IP = $(shell hostname | awk '{print $$1}')
 else	# GNU sed, like LinuxOS
 	sed += -i''
-	HOST_IP = $(shell hostname -I | awk '{print $$1}')
 endif
 
 ifeq ($(RELEASE_MODE),prod)
@@ -70,7 +66,7 @@ release:
 	@mkdir -p tmp
 	@rm -rf tmp/$(OS)
 	@docker rm -f build-env
-	@docker run --name build-env --rm -e GOPROXY=$(GO_PROXY) -e GOSUMDB="off" --network=host -v $(PWD):/..:/home -w $(WORK_DIR) $(OWNER)/golang:$(GOVERSION)-$(OS)-$(ARCH) make OS=$(OS) build
+	@docker run --name build-env --rm -v $(PWD):/..:/home -w $(WORK_DIR) $(OWNER)/golang:$(GOVERSION)-$(OS)-$(ARCH) make OS=$(OS) build
 	@mkdir tmp/$(OS)
 	@mv tmp/$(PROJECT)* tmp/$(OS)
 
@@ -80,7 +76,7 @@ release-image:
 	@make set-version
 	@mkdir -p build/scratch_image/tmp
 	@docker rm -f build-env
-	@docker run --name build-env --rm -e GOPROXY=$(GO_PROXY) -e GOSUMDB="off" --network=host -v $(PWD)/..:/home -w $(WORK_DIR) $(OWNER)/golang:$(GOVERSION)-$(OS)-$(ARCH) make build-container
+	@docker run --name build-env --rm -v $(PWD)/..:/home -w $(WORK_DIR) $(OWNER)/golang:$(GOVERSION)-$(OS)-$(ARCH) make build-container
 	@docker rmi -f $(OWNER)/$(IMAGE_NAME):$(RELEASE_VERSION)
 	@docker build -t $(OWNER)/$(IMAGE_NAME):$(RELEASE_VERSION) build/scratch_image/
 	@docker run --name build-env --rm --network=host -v $(PWD)/..:/home -w $(WORK_DIR) $(OWNER)/golang:$(GOVERSION)-$(OS)-$(ARCH) rm -rf build/scratch_image/tmp/*
@@ -103,8 +99,6 @@ push-image:
 
 .PHONY: start
 start:
-	@go env -w GOPROXY=$(GO_PROXY)
-	@go env -w GOSUMDB="off"
 	@go run main.go -c docker-compose/etc/fs.yaml serve
 
 .PHONY: init
@@ -159,7 +153,7 @@ clean-dev-persistent: docker-compose/persistent/docker-compose.*.yaml
 release-alpine-image:
 	@make set-version
 	@rm -rf build/alpine_image/tmp
-	@docker run --name build-env -e GOPROXY=$(GO_PROXY) -e GOSUMDB="off" --network=host -v $(PWD):/home/filestorage -w /home/filestorage $(OWNER)/golang:$(GOVERSION)-$(OS)-$(ARCH) make build-alpine-image
+	@docker run --name build-env -v $(PWD):/home/filestorage -w /home/filestorage $(OWNER)/golang:$(GOVERSION)-$(OS)-$(ARCH) make build-alpine-image
 	@docker rm -f build-env
 	@docker rmi -f ociscloud/$(IMAGE_NAME):$(RELEASE_VERSION)
 	@docker build -t ociscloud/$(IMAGE_NAME):$(RELEASE_VERSION) build/alpine_image/
